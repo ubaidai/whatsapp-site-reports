@@ -1,0 +1,13 @@
+node_modules/
+output/
+.env
+data/office-users.json
+office-logins.txt
+demo-shared-drive/
+shared.env
+clients/*
+!clients/_template/
+clients/*/.deploy/
+
+# business docs, not code
+sales/

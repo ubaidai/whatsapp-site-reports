@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northgate Site Reports</title>
+<style>
+  :root {
+    --brand: #1F4E3D; --header: #008069; --bg: #efeae2; --out: #d9fdd3; --in: #ffffff;
+    --text: #111b21; --muted: #667781; --tick: #53bdeb; --bar: #f0f2f5; --danger: #ea0038;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14.5px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--text); background: #d1d7db; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 480px; height: 100%; display: flex; flex-direction: column; background: var(--bg); box-shadow: 0 0 24px rgba(0,0,0,.15); position: relative; }
+
+  header { background: var(--header); color: #fff; display: flex; align-items: center; gap: 10px; padding: 10px 12px; flex: none; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; }
+  .who { flex: 1; min-width: 0; }
+  .who b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who span { font-size: 13px; opacity: .85; }
+  .icon-btn { background: none; border: 0; color: inherit; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .icon-btn:hover { background: rgba(255,255,255,.12); }
+  .menu { position: absolute; top: 56px; right: 10px; background: #fff; color: var(--text); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.2); padding: 6px 0; display: none; z-index: 5; }
+  .menu.open { display: block; }
+  .menu button { display: block; width: 100%; background: none; border: 0; padding: 10px 20px; text-align: left; font: inherit; cursor: pointer; }
+  .menu button:hover { background: var(--bar); }
+
+  #chat { flex: 1; overflow-y: auto; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 4px;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 18px 18px; }
+  .day { align-self: center; background: #fff; color: var(--muted); font-size: 12.5px; padding: 5px 12px; border-radius: 8px; margin: 4px 0 8px; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+  .note { align-self: center; background: #ffeecd; color: #54656f; font-size: 12.5px; text-align: center; padding: 6px 12px; border-radius: 8px; max-width: 85%; margin-bottom: 8px; }
+
+  .msg { max-width: 82%; padding: 6px 8px 6px 9px; border-radius: 8px; box-shadow: 0 1px .5px rgba(0,0,0,.13); position: relative; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.in { align-self: flex-start; background: var(--in); border-top-left-radius: 0; }
+  .msg.out { align-self: flex-end; background: var(--out); border-top-right-radius: 0; }
+  .msg + .msg.in, .msg + .msg.out { margin-top: 2px; }
+  .meta { float: right; margin: 6px 0 -4px 10px; font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .ticks { color: var(--muted); }
+  .ticks.read { color: var(--tick); }
+
+  .doc { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.04); border-radius: 6px; padding: 10px; margin-bottom: 4px; text-decoration: none; color: inherit; min-width: 230px; white-space: normal; }
+  .doc:hover { background: rgba(0,0,0,.07); }
+  .pdf { width: 34px; height: 40px; background: #e2584d; color: #fff; border-radius: 3px; display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: none; }
+  .doc b { display: block; font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+  .doc small { color: var(--muted); font-size: 12px; }
+
+  .voice { display: flex; align-items: center; gap: 8px; min-width: 230px; white-space: normal; }
+  .voice .play { width: 32px; height: 32px; border: 0; background: none; color: #54656f; cursor: pointer; display: grid; place-items: center; flex: none; padding: 0; }
+  .wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 28px; }
+  .wave i { display: block; width: 3px; border-radius: 2px; background: #8696a0; }
+  .voice .mic-badge { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+  .dur { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .transcript { font-size: 12.5px; color: #54656f; font-style: italic; border-top: 1px solid rgba(0,0,0,.08); margin-top: 6px; padding-top: 5px; white-space: normal; }
+
+  .typing { align-self: flex-start; background: var(--in); border-radius: 8px; border-top-left-radius: 0; padding: 12px 14px; box-shadow: 0 1px .5px rgba(0,0,0,.13); display: flex; gap: 4px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: bounce 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  footer { flex: none; display: flex; align-items: flex-end; gap: 6px; padding: 8px; background: var(--bar); }
+  .field { flex: 1; display: flex; align-items: flex-end; background: #fff; border-radius: 22px; padding: 4px 6px 4px 14px; min-height: 44px; }
+  .field textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; padding: 9px 0; max-height: 120px; background: transparent; color: var(--text); }
+  .field .icon-btn { color: #54656f; width: 36px; height: 36px; }
+  .send { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--header); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .send:disabled { opacity: .6; cursor: default; }
+  .rec { flex: 1; display: none; align-items: center; gap: 12px; background: #fff; border-radius: 22px; padding: 0 8px 0 16px; min-height: 44px; }
+  .rec .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: pulse 1s infinite; }
+  .rec .time { font-variant-numeric: tabular-nums; flex: 1; }
+  .rec .icon-btn { color: #54656f; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .recording .field { display: none; }
+  .recording .rec { display: flex; }
+  .error { align-self: center; background: #fde8e8; color: #8a1c1c; font-size: 12.5px; padding: 6px 12px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar" id="coInitials">NG</div>
+    <div class="who"><b id="coName">Northgate Site Reports</b><span id="status">online</span></div>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+    <div class="menu" id="menu"><button id="resetBtn">Start a new chat</button></div>
+  </header>
+
+  <main id="chat" aria-live="polite">
+    <div class="day">TODAY</div>
+    <div class="note" id="note">🔒 Demo for Northgate Groundworks Ltd (sample company). Messages are handled by the same assistant as the WhatsApp number.</div>
+  </main>
+
+  <footer id="footer">
+    <div class="field">
+      <textarea id="input" rows="1" placeholder="Type a message"></textarea>
+      <button class="icon-btn" id="attachBtn" aria-label="Send an audio file" title="Send an audio file as a voice note">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+      </button>
+      <input type="file" id="file" accept="audio/*" hidden>
+    </div>
+    <div class="rec">
+      <span class="dot"></span><span class="time" id="recTime">0:00</span>
+      <button class="icon-btn" id="recCancel" aria-label="Discard recording">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>
+    <button class="send" id="actionBtn" aria-label="Record voice note"></button>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const chat = $("chat"), input = $("input"), actionBtn = $("actionBtn"), footer = $("footer");
+const ICONS = {
+  mic: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2z"/></svg>',
+  send: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>',
+};
+const time = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const scroll = () => chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+let busy = false, recorder = null, chunks = [], recStart = 0, recTimer = null, lastTicks = [];
+
+function setAction() {
+  const hasText = input.value.trim().length > 0;
+  actionBtn.innerHTML = hasText || recorder ? ICONS.send : ICONS.mic;
+  actionBtn.setAttribute("aria-label", hasText || recorder ? "Send" : "Record voice note");
+  actionBtn.disabled = busy && !recorder;
+}
+
+function bubble(dir, { text, html } = {}) {
+  const el = document.createElement("div");
+  el.className = `msg ${dir}`;
+  if (html) el.innerHTML = html;
+  if (text) el.append(document.createTextNode(text));
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.textContent = time();
+  if (dir === "out") {
+    const t = document.createElement("span");
+    t.className = "ticks";
+    t.innerHTML = '<svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M11.1.6 4.6 7.1 2 4.5.9 5.6l3.7 3.7L12.2 1.7zM15.1.6 8.6 7.1l-.7-.7-1.1 1.1 1.8 1.8L16.2 1.7z"/></svg>';
+    meta.append(t);
+    lastTicks.push(t);
+  }
+  el.append(meta);
+  chat.append(el);
+  scroll();
+  return el;
+}
+
+function waveHtml(seed) {
+  let x = seed || 7, bars = "";
+  for (let i = 0; i < 32; i++) { x = (x * 9301 + 49297) % 233280; bars += `<i style="height:${6 + (x % 20)}px"></i>`; }
+  return `<div class="wave">${bars}</div>`;
+}
+
+function voiceBubble(url, seconds) {
+  const el = bubble("out", { html: `<div class="voice"><div class="mic-badge">${me.initials}</div>
+    <button class="play" aria-label="Play"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    ${waveHtml(Math.round(seconds * 13))}</div><div class="dur">${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}</div>` });
+  const audio = new Audio(url);
+  el.querySelector(".play").onclick = () => (audio.paused ? audio.play() : audio.pause());
+  return el;
+}
+
+function docBubble(r) {
+  const el = bubble("in", { html: `<a class="doc" href="${r.pdf}" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>${r.file}</b><small>PDF document · tap to open</small></span></a>` });
+  el.insertBefore(document.createTextNode(r.text), el.querySelector(".meta"));
+}
+
+function typing(on) {
+  $("status").textContent = on ? "typing…" : "online";
+  const t = chat.querySelector(".typing");
+  if (on && !t) { const d = document.createElement("div"); d.className = "typing"; d.innerHTML = "<i></i><i></i><i></i>"; chat.append(d); scroll(); }
+  if (!on && t) t.remove();
+}
+
+async function send(body, headers) {
+  busy = true; setAction();
+  typing(true);
+  try {
+    const res = await fetch("/chat/send", { method: "POST", headers, body });
+    if (!res.ok) throw new Error(`Server error (${res.status})`);
+    const data = await res.json();
+    lastTicks.forEach((t) => t.classList.add("read")); lastTicks = [];
+    typing(false);
+    return data;
+  } catch (e) {
+    typing(false);
+    const err = document.createElement("div"); err.className = "error"; err.textContent = `${e.message}. Check the server window.`; chat.append(err); scroll();
+    return null;
+  } finally {
+    busy = false; setAction();
+  }
+}
+
+async function showReplies(replies) {
+  for (const r of replies) {
+    typing(true);
+    await new Promise((ok) => setTimeout(ok, 450));
+    typing(false);
+    r.pdf ? docBubble(r) : bubble("in", { text: r.text });
+  }
+}
+
+async function sendText() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = ""; input.style.height = ""; setAction();
+  bubble("out", { text });
+  const data = await send(JSON.stringify({ text }), { "Content-Type": "application/json" });
+  if (data) await showReplies(data.replies);
+}
+
+async function sendAudio(blob, seconds) {
+  const el = voiceBubble(URL.createObjectURL(blob), seconds);
+  setTimeout(() => bubble("in", { text: "🎙️ Got it, writing up your report…" }), 600);
+  const data = await send(blob, { "Content-Type": blob.type || "audio/webm" });
+  if (!data) return;
+  if (data.transcript) {
+    const t = document.createElement("div"); t.className = "transcript"; t.textContent = `“${data.transcript}”`;
+    el.insertBefore(t, el.querySelector(".meta"));
+  }
+  await showReplies(data.replies);
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+    recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    chunks = [];
+    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    recorder.start();
+    recStart = Date.now();
+    footer.classList.add("recording");
+    recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); $("recTime").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 250);
+    setAction();
+  } catch {
+    alert("Microphone access was blocked. Allow the microphone for this page, or send an audio file with the paperclip.");
+  }
+}
+
+function stopRecording(keep) {
+  return new Promise((done) => {
+    const r = recorder; recorder = null;
+    clearInterval(recTimer); $("recTime").textContent = "0:00";
+    footer.classList.remove("recording"); setAction();
+    r.onstop = () => { r.stream.getTracks().forEach((t) => t.stop()); done(keep ? new Blob(chunks, { type: r.mimeType || "audio/webm" }) : null); };
+    r.stop();
+  });
+}
+
+actionBtn.onclick = async () => {
+  if (recorder) {
+    const seconds = (Date.now() - recStart) / 1000;
+    const blob = await stopRecording(true);
+    if (blob && blob.size > 1000) sendAudio(blob, seconds);
+  } else if (input.value.trim()) sendText();
+  else if (!busy) startRecording();
+};
+$("recCancel").onclick = () => stopRecording(false);
+
+input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(input.scrollHeight, 120) + "px"; setAction(); });
+input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } });
+
+$("attachBtn").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0]; $("file").value = "";
+  if (!f || busy) return;
+  const seconds = await new Promise((ok) => { const a = new Audio(URL.createObjectURL(f)); a.onloadedmetadata = () => ok(isFinite(a.duration) ? a.duration : 20); a.onerror = () => ok(20); });
+  sendAudio(f, seconds);
+};
+
+$("menuBtn").onclick = (e) => { e.stopPropagation(); $("menu").classList.toggle("open"); };
+document.addEventListener("click", () => $("menu").classList.remove("open"));
+$("resetBtn").onclick = async () => {
+  await fetch("/chat/reset", { method: "POST" });
+  chat.querySelectorAll(".msg, .typing, .error").forEach((el) => el.remove());
+  lastTicks = [];
+};
+
+// Each client's own name and initials (the same page serves every firm).
+const me = { initials: "KS" };
+fetch("/chat/info").then((r) => r.json()).then((i) => {
+  me.initials = i.senderInitials;
+  document.title = `${i.company} Site Reports`;
+  $("coInitials").textContent = i.initials;
+  $("coName").textContent = `${i.company.replace(/\s+(Ltd|Limited|PLC|LLP)\.?$/i, "")} Site Reports`;
+  $("note").textContent = i.demo
+    ? `🔒 Demo for ${i.company} (sample company). Messages are handled by the same assistant as the WhatsApp number.`
+    : `🔒 ${i.company} · you are ${i.sender}. Messages are handled by the same assistant as the WhatsApp number.`;
+}).catch(() => {});
+
+// Messages the bot starts itself (like the 6pm diary reminder) arrive here, as on a real phone.
+setInterval(async () => {
+  try {
+    const { messages } = await (await fetch("/chat/poll")).json();
+    for (const m of messages) bubble("in", { text: m.text });
+  } catch {}
+}, 4000);
+
+setAction();
+input.focus();
+</script>
+</body>
+</html>

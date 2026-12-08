@@ -1,0 +1,33 @@
+{
+  "name": "northgate-voice-reports",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo: WhatsApp voice note -> branded Daily Site Report PDF, with approve-before-filing.",
+  "type": "module",
+  "scripts": {
+    "demo": "node --env-file-if-exists=.env src/cli.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test:server": "node --env-file=fixtures/test.env src/server.js",
+    "test:real": "node --env-file-if-exists=.env src/real-test.js",
+    "test:meta": "node --env-file-if-exists=.env src/meta-test.js",
+    "test:chat": "node --env-file-if-exists=.env src/chat-test.js",
+    "seed:demo": "node --env-file-if-exists=.env src/seed-demo.js",
+    "test:brain": "node --env-file-if-exists=.env src/brain-test.js",
+    "office:user": "node src/office-user.js",
+    "test:office": "node --env-file-if-exists=.env src/office-test.js",
+    "test:delivery": "node src/delivery-test.js",
+    "test:reminders": "node --env-file-if-exists=.env src/reminders-test.js",
+    "client": "node src/client.js",
+    "prospect": "node --env-file-if-exists=.env src/prospect-report.js",
+    "leads": "node src/leads.js",
+    "foreman-guide": "node --env-file-if-exists=.env src/foreman-guide.js",
+    "test:client": "node src/client-test.js",
+    "test:hosting": "node src/hosting-test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.3.0",
+    "mammoth": "^1.13.0",
+    "nodemailer": "^10.2.1",
+    "zod": "^4.6.7"
+  }
+}

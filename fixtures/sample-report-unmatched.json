@@ -1,0 +1,55 @@
+{
+  "job_number": null,
+  "site_spoken": "Elm Street",
+  "report_date": "2026-10-27",
+  "weather": "Dry and overcast, light wind",
+  "site_hours": null,
+  "labour": [
+    {
+      "item": "Groundworkers",
+      "count": 6,
+      "company": null,
+      "hours": null
+    },
+    {
+      "item": "Banksman",
+      "count": 1,
+      "company": null,
+      "hours": null
+    }
+  ],
+  "plant": [
+    {
+      "item": "13-tonne excavator",
+      "count": 1
+    },
+    {
+      "item": "6-tonne dumper",
+      "count": 1
+    }
+  ],
+  "work_completed": [
+    "Finished the foul drainage run on plot 4 and backfilled.",
+    "Started excavating foundations on plot 5, about half done."
+  ],
+  "deliveries": [
+    "Ready-mix concrete delivery arrived two hours late (due 8am, arrived 10am)."
+  ],
+  "delays": [
+    "Plot 5 foundations pushed back half a day because of the late concrete."
+  ],
+  "incidents": [],
+  "near_misses": [
+    "Dumper reversed without the banksman in position and came close to a lad walking behind it. Stopped the job and did a quick toolbox talk on reversing."
+  ],
+  "visitors": [
+    "Building control inspector checked the plot 4 drainage and signed it off."
+  ],
+  "next_day_plan": [
+    "Pour plot 5 foundations.",
+    "Start plot 6 strip-out."
+  ],
+  "missing_fields": [
+    "site"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "company": "{{COMPANY}}",
+  "initials": "{{INITIALS}}",
+  "address": "",
+  "phone": "",
+  "primary": "{{PRIMARY}}",
+  "accent": "{{ACCENT}}",
+  "documentTitle": "Daily Site Report",
+  "documentRef": ""
+}

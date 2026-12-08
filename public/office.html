@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Office</title>
+<style>
+  :root {
+    --brand: #1F4E3D; --brand-2: #2b6a53; --accent: #E8A33D;
+    --bg: #f4f5f2; --panel: #ffffff; --line: #e3e6e1; --line-2: #eef0ec;
+    --text: #17201c; --muted: #66706b; --soft: #8b948f;
+    --ok: #1d7a4f; --ok-bg: #e5f4ec; --warn: #a8620a; --warn-bg: #fdf1dd; --bad: #b42318; --bad-bg: #fdecea;
+    --shadow: 0 1px 2px rgba(16,24,20,.06), 0 1px 3px rgba(16,24,20,.05);
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101513; --panel: #171e1b; --line: #26302b; --line-2: #1d2521;
+      --text: #e7ece9; --muted: #9aa6a0; --soft: #77827c;
+      --ok: #5fd39a; --ok-bg: #14301f; --warn: #f0b45c; --warn-bg: #33260f; --bad: #ff8a7a; --bad-bg: #3a1714;
+      --shadow: none; --brand-2: #5aa585;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--brand-2); }
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- login ---------- */
+  #login { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; }
+  .login-card { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; box-shadow: var(--shadow); }
+  .login-card .mark { width: 44px; height: 44px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 16px; }
+  .login-card h1 { font-size: 20px; margin: 0 0 4px; }
+  .login-card p { margin: 0 0 20px; color: var(--muted); }
+  label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .field { margin-bottom: 14px; }
+  input[type=text], input[type=password], input[type=search], input[type=date], select, textarea {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 18%, transparent); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 13px; cursor: pointer; font-weight: 600; font-size: 13.5px; white-space: nowrap; text-decoration: none; color: var(--text); }
+  .btn:hover { background: var(--line-2); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.primary:hover { background: var(--brand-2); }
+  .btn.danger { color: var(--bad); }
+  .btn.small { padding: 5px 9px; font-size: 12.5px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.block { width: 100%; justify-content: center; padding: 10px; }
+  .error { color: var(--bad); font-size: 13px; min-height: 18px; margin: 4px 0 10px; }
+
+  /* ---------- layout ---------- */
+  #app { display: grid; grid-template-columns: 232px 1fr; min-height: 100%; }
+  aside { background: var(--brand); color: #e9f1ed; display: flex; flex-direction: column; padding: 18px 12px; position: sticky; top: 0; height: 100vh; }
+  .co { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
+  .co .mark { width: 34px; height: 34px; border-radius: 8px; background: #fff; color: var(--brand); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+  .co b { display: block; font-size: 13.5px; line-height: 1.2; }
+  .co span { font-size: 12px; opacity: .7; }
+  nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: inherit; text-decoration: none; font-weight: 500; opacity: .82; }
+  nav a:hover { background: rgba(255,255,255,.08); opacity: 1; }
+  nav a.on { background: rgba(255,255,255,.14); opacity: 1; }
+  nav a.on::before { content: ""; width: 3px; height: 16px; border-radius: 2px; background: var(--accent); margin-left: -6px; }
+  nav svg { width: 17px; height: 17px; flex: none; }
+  .me { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 12.5px; }
+  .me b { display: block; font-size: 13px; }
+  .me button { background: none; border: 0; color: inherit; opacity: .75; padding: 6px 0 0; cursor: pointer; text-decoration: underline; }
+
+  main { padding: 26px 30px 60px; min-width: 0; max-width: 1240px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .head h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .head p { margin: 3px 0 0; color: var(--muted); }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tools select, .tools input { width: auto; min-width: 0; padding: 7px 10px; }
+
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+  .seg button { border: 0; background: none; padding: 6px 11px; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; }
+  .seg button.on { background: var(--brand); color: #fff; }
+
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+  .card > h2 { font-size: 14px; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--line-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card > h2 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .card .body { padding: 14px 16px; }
+  .kpi { padding: 16px; }
+  .kpi small { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .kpi b { display: block; font-size: 28px; letter-spacing: -.02em; margin-top: 4px; }
+  .kpi.bad b { color: var(--bad); } .kpi.warn b { color: var(--warn); }
+  .kpi span { color: var(--soft); font-size: 12px; }
+
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 16px; border-bottom: 1px solid var(--line-2); }
+  .list li:last-child { border-bottom: 0; }
+  .list .grow { flex: 1; min-width: 0; }
+  .list .sub { color: var(--muted); font-size: 12.5px; }
+  .empty { padding: 22px 16px; color: var(--muted); text-align: center; }
+
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.grey { background: var(--line-2); color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 6px; }
+  .dot.ok { background: var(--ok); } .dot.wait { background: var(--accent); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--panel); position: sticky; top: 0; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr.click { cursor: pointer; }
+  tbody tr.click:hover td { background: var(--line-2); }
+  td.r, th.r { text-align: right; }
+  .clip { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .bars { display: grid; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr 54px; gap: 10px; align-items: center; font-size: 13px; }
+  .bar-row .track { height: 8px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+  .bar-row .fill { height: 100%; background: var(--brand-2); border-radius: 4px; }
+  .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* report drawer */
+  .scrim { position: fixed; inset: 0; background: rgba(10,16,13,.35); z-index: 20; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--panel); z-index: 21; overflow-y: auto; box-shadow: -8px 0 30px rgba(0,0,0,.15); }
+  .drawer header { position: sticky; top: 0; background: var(--panel); padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+  .drawer header h3 { margin: 0; font-size: 17px; }
+  .drawer header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .drawer section { padding: 14px 20px; border-bottom: 1px solid var(--line-2); }
+  .drawer section h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+  .drawer ul { margin: 0; padding-left: 18px; }
+  .drawer .hs { background: var(--bad-bg); }
+  .drawer .hs h4 { color: var(--bad); }
+
+  /* brain chat */
+  .chat { display: flex; flex-direction: column; height: calc(100vh - 150px); min-height: 420px; }
+  .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .bubble { max-width: 78%; padding: 10px 13px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bubble.q { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.a { align-self: flex-start; background: var(--line-2); border-bottom-left-radius: 4px; }
+  .bubble .src { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; white-space: normal; }
+  .bubble .src span { font-size: 11.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; color: var(--muted); }
+  .suggest { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: auto 0; }
+  .suggest button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; cursor: pointer; color: var(--text); }
+  .suggest button:hover { border-color: var(--brand-2); }
+  .composer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .typing { color: var(--muted); font-style: italic; }
+
+  /* editors */
+  .edit-table input { border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 6px; width: 100%; min-width: 120px; }
+  .edit-table input:hover { border-color: var(--line); }
+  .edit-table input:focus { border-color: var(--brand-2); background: var(--panel); }
+  .edit-table td { padding: 4px 6px; }
+  .edit-table td:first-child { padding-left: 10px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line-2); flex-wrap: wrap; }
+  .saved { color: var(--ok); font-weight: 600; font-size: 13px; }
+  textarea.doc { min-height: 420px; font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; resize: vertical; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .tabs button { border: 0; background: none; padding: 9px 12px; cursor: pointer; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+  .note { color: var(--muted); font-size: 13px; margin: -6px 0 14px; }
+
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--panel); padding: 10px 16px; border-radius: 8px; z-index: 40; font-weight: 600; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; align-content: start; }
+    aside { position: sticky; height: auto; flex-direction: row; align-items: center; padding: 8px 10px; z-index: 10; overflow-x: auto; gap: 6px; }
+    .co { padding: 0 6px 0 0; } .co div { display: none; }
+    nav { display: flex; gap: 2px; }
+    nav a { padding: 8px; } nav a span { display: none; } nav a.on::before { display: none; }
+    .me { margin: 0 0 0 auto; padding: 0; border: 0; } .me b, .me span { display: none; }
+    main { padding: 18px 16px 50px; }
+    .chat { height: calc(100vh - 170px); }
+    .bubble { max-width: 90%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <form class="login-card" id="login-form">
+    <div class="mark" id="login-mark">NG</div>
+    <h1>Site Office</h1>
+    <p>Daily reports, timesheets and the Company Brain.</p>
+    <div class="field"><label for="u">Username</label><input type="text" id="u" autocomplete="username" required></div>
+    <div class="field"><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" required></div>
+    <div class="error" id="login-error"></div>
+    <button class="btn primary block" type="submit">Log in</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="co"><span class="mark" id="co-mark">NG</span><div><b id="co-name"></b><span>Site Office</span></div></div>
+    <nav id="nav"></nav>
+    <div class="me"><b id="me-name"></b><span id="me-role"></span><br><button id="logout">Log out</button></div>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<script>
+"use strict";
+// ---------- tiny helpers: every value goes in as text, never as HTML ----------
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "html") throw new Error("no html");
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+// replaceChildren() turns lists and nulls into text; put() unpacks lists and skips empty values first.
+const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+const ICONS = {
+  overview: "M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z",
+  reports: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8z",
+  timesheets: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.6 2.1-.8 1.3L11 13V7h2z",
+  safety: "M12 2 1 21h22zm1 15h-2v-2h2zm0-4h-2V9h2z",
+  brain: "M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM7 9h10v2H7zm6 5H7v-2h6zm4-6H7V6h10z",
+  docs: "M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z",
+  usage: "M4 20h16v-2H4zm1-4h3V9H5zm5.5 0h3V4h-3zM16 16h3v-5h-3z",
+  settings: "M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.5-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.3-2.6a7 7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z",
+};
+const icon = (name) => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "currentColor"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", ICONS[name]); s.append(p);
+  return s;
+};
+const fmtDate = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const fmtHours = (n) => (Math.round(n * 10) / 10).toLocaleString("en-GB");
+function toast(text) {
+  const t = h("div", { class: "toast", role: "status" }, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method, credentials: "same-origin",
+    headers: body !== undefined || method !== "GET" ? { "Content-Type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== "/office/api/login") { showLogin(); throw new Error("Please log in."); }
+  if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
+  return data;
+}
+
+// ---------- session ----------
+let me = null;
+function showLogin() {
+  me = null;
+  $("#app").classList.add("hidden");
+  $("#login").classList.remove("hidden");
+  $("#u").focus();
+}
+$("#login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#login-error").textContent = "";
+  try {
+    await api("/office/api/login", { method: "POST", body: { username: $("#u").value, password: $("#pw").value } });
+    $("#pw").value = "";
+    await start();
+  } catch (err) { $("#login-error").textContent = err.message; }
+});
+$("#logout").addEventListener("click", async () => { await api("/office/api/logout", { method: "POST", body: {} }); showLogin(); });
+
+async function start() {
+  try { me = await api("/office/api/me"); } catch { return; }
+  document.documentElement.style.setProperty("--brand", me.primary);
+  document.documentElement.style.setProperty("--accent", me.accent);
+  document.title = `Site Office · ${me.company}`;
+  $("#co-mark").textContent = me.initials; $("#login-mark").textContent = me.initials;
+  $("#co-name").textContent = me.company;
+  $("#me-name").textContent = me.name; $("#me-role").textContent = { admin: "Admin", office: "Office", operator: "Operator" }[me.role] ?? me.role;
+  $("#login").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  route();
+}
+
+// ---------- date range shared by the data pages ----------
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const mondayOf = (iso) => addDays(iso, -((new Date(iso + "T12:00:00Z").getUTCDay() + 6) % 7));
+let preset = "week";
+function span() {
+  const t = me.today;
+  if (preset === "last") { const m = addDays(mondayOf(t), -7); return { from: m, to: addDays(m, 6), label: "last week" }; }
+  if (preset === "30") return { from: addDays(t, -29), to: t, label: "the last 30 days" };
+  if (preset === "today") return { from: t, to: t, label: "today" };
+  return { from: mondayOf(t), to: t, label: "this week" };
+}
+function rangePicker(onChange) {
+  const opts = [["today", "Today"], ["week", "This week"], ["last", "Last week"], ["30", "30 days"]];
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "Date range" });
+  for (const [k, label] of opts)
+    seg.append(h("button", { type: "button", class: preset === k ? "on" : "", "aria-pressed": String(preset === k), onclick: () => { preset = k; onChange(); } }, label));
+  return seg;
+}
+const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== "" && v != null)).toString();
+
+// ---------- router ----------
+const isAdmin = () => me.role === "admin" || me.role === "operator";
+const PAGES = [
+  ["overview", "Overview", renderOverview],
+  ["reports", "Site reports", renderReports],
+  ["timesheets", "Timesheets", renderTimesheets],
+  ["safety", "Health & safety", renderSafety],
+  ["brain", "Ask the Brain", renderBrain],
+  ["docs", "Documents", renderDocs],
+  ["settings", "Jobs & team", renderSettings],
+  ["usage", "Usage & cost", renderUsage, "operator"],
+];
+function route() {
+  if (!me) return;
+  const [name, ...rest] = location.hash.replace(/^#\/?/, "").split("/");
+  const pages = PAGES.filter((p) => !p[3] || p[3] === me.role);
+  const page = pages.find((p) => p[0] === name) ?? pages[0];
+  put($("#nav"), ...pages.map(([k, label]) =>
+    h("a", { href: `#/${k}`, class: k === page[0] ? "on" : "", "aria-current": k === page[0] ? "page" : null, title: label }, icon(k === "settings" ? "settings" : k), h("span", {}, label))));
+  const view = $("#view");
+  put(view, h("div", { class: "empty" }, "Loading…"));
+  page[2](view, rest).catch((err) => put(view, h("div", { class: "card" }, h("div", { class: "empty" }, err.message))));
+}
+window.addEventListener("hashchange", route);
+
+const header = (title, sub, ...tools) => h("div", { class: "head" }, h("div", {}, h("h1", {}, title), sub && h("p", {}, sub)), h("div", { class: "tools" }, tools));
+const card = (title, extra, ...kids) => h("div", { class: "card" }, h("h2", {}, title, extra && h("small", {}, extra)), kids);
+
+// ---------- Overview ----------
+async function renderOverview(view) {
+  const s = span();
+  const d = await api(`/office/api/overview?${qs({ from: s.from, to: s.to })}`);
+  const t = d.totals;
+  const kpi = (label, value, note, cls = "") => h("div", { class: `card kpi ${cls}` }, h("small", {}, label), h("b", { class: "num" }, value), h("span", {}, note));
+  const filedToday = d.today.filter((j) => j.filed.length).length;
+  put(view, 
+    header("Overview", `${fmtDate(s.from)}${s.from !== s.to ? ` – ${fmtDate(s.to)}` : ""}`, rangePicker(route)),
+    d.deliveryProblems.length ? h("div", { class: "card", style: "margin-bottom:16px;border-color:var(--bad)" },
+      h("h2", {}, `${d.deliveryProblems.length} report${d.deliveryProblems.length === 1 ? "" : "s"} not sent yet`, h("small", {}, "Each one is retried automatically")),
+      h("ul", { class: "list" }, d.deliveryProblems.map((j) => h("li", {},
+        deliveryPill(j),
+        h("div", { class: "grow" }, h("b", {}, `${j.target} · ${j.reportId}`), h("div", { class: "sub", style: "overflow-wrap:anywhere" }, j.error ?? "")),
+        retryButton(j, route))))) : null,
+    h("div", { class: "grid kpis" },
+      kpi("Site reports", t.reports, `filed ${s.label}`),
+      kpi("Labour hours", fmtHours(t.labourHours), "from approved reports"),
+      kpi("Near misses", t.nearMisses, s.label, t.nearMisses ? "warn" : ""),
+      kpi("Incidents", t.incidents, s.label, t.incidents ? "bad" : "")),
+    h("div", { class: "grid two", style: "margin-top:16px" },
+      h("div", { class: "grid" },
+        card("Today's diaries", `${filedToday} of ${d.today.length} sites`,
+          h("ul", { class: "list" }, d.today.map((j) => h("li", {},
+            h("span", { class: `dot ${j.filed.length || j.noWork ? "ok" : "wait"}` }),
+            h("div", { class: "grow" }, h("b", {}, j.site), h("div", { class: "sub" }, diarySub(j))),
+            j.filed.length ? h("span", { class: "pill ok" }, `Filed by ${j.filed[0].by}`)
+              : j.noWork ? h("span", { class: "pill grey" }, `No work (${j.noWork.by})`)
+              : j.draft ? h("span", { class: "pill warn" }, "Draft not approved")
+              : h("span", { class: "pill warn" }, "Not yet"))))),
+        card("Latest reports", null, reportTable(d.latest, { compact: true }))),
+      h("div", { class: "grid" },
+        card("Health & safety", s.label, safetyList(d.safety, "No incidents or near misses recorded.")),
+        isAdmin() ? remindersCard() : null,
+        card("Reports by site", s.label, h("div", { class: "body bars" }, barRows(d.bySite.map((b) => ({ name: b.site, value: b.reports, label: String(b.reports) }))))))),
+  );
+}
+function diarySub(j) {
+  const base = `${j.job} · ${j.manager}`;
+  if (j.filed.length || j.noWork) return base;
+  if (!j.responsible.length) return `${base} · not in the team list, so no reminder`;
+  const r = j.reminded[0];
+  if (!r) return base;
+  const at = new Date(r.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: me.timezone });
+  return r.ok ? `${base} · reminded ${at}` : `${base} · reminder failed: ${r.error}`;
+}
+const DAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function dayList(spec) {
+  const set = []; for (const part of spec.split(",")) { const [a, b] = part.split("-").map(Number); for (let n = a; n <= (b || a); n++) set.push(DAYS[n]); }
+  return set.join(", ") === "Mon, Tue, Wed, Thu, Fri" ? "weekdays" : set.join(", ");
+}
+function remindersCard() {
+  const body = h("div", { class: "body" }, "Loading…");
+  api("/office/api/reminders").then((r) => {
+    const run = async (btn, path, done) => {
+      btn.disabled = true;
+      try { done(await api(path, { method: "POST", body: { force: true } })); }
+      catch (err) { toast(err.message); }
+      btn.disabled = false;
+    };
+    const remindBtn = h("button", { class: "btn small" }, "Send reminders now");
+    remindBtn.onclick = () => run(remindBtn, "/office/api/reminders/run", (out) => {
+      toast(out.sent.length ? `Reminded ${out.sent.map((x) => x.name).join(", ")}` : out.missing.length ? "Nobody to remind (no team member for those sites)" : "Every site has a diary today");
+      route();
+    });
+    const weeklyBtn = h("button", { class: "btn small" }, "Send summary now");
+    weeklyBtn.onclick = () => run(weeklyBtn, "/office/api/weekly/send", (out) => {
+      toast(out.sent.length ? `Sent to ${out.sent.filter((x) => x.ok).map((x) => x.to).join(", ") || "nobody (failed)"}` : "No recipients set (WEEKLY_EMAIL / WEEKLY_WHATSAPP)");
+      route();
+    });
+    const last = r.weekly.last;
+    put(body,
+      h("div", { style: "display:grid;gap:12px" },
+        h("div", {}, h("b", {}, "Missing diary reminder"),
+          h("div", { class: "sub" }, r.reminders.on ? `${dayList(r.reminders.days)} at ${r.reminders.time} on WhatsApp${r.reminders.template ? "" : " (needs an approved template to reach anyone who hasn't messaged in 24h)"}` : "Off"),
+          h("div", { class: "tools", style: "margin-top:8px" }, remindBtn)),
+        h("div", {}, h("b", {}, "Weekly summary"),
+          h("div", { class: "sub" }, r.weekly.on ? `${DAYS[r.weekly.day]} at ${r.weekly.time} to ${r.weekly.to.join(", ") || "nobody yet"}` : "Off"),
+          last && h("div", { class: "sub" }, `Last sent ${new Date(last.at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: me.timezone })}`),
+          h("div", { class: "tools", style: "margin-top:8px" }, h("a", { class: "btn small", href: "/office/weekly", target: "_blank", rel: "noopener" }, "Preview this week"), weeklyBtn))));
+  }).catch((err) => put(body, err.message));
+  return card("Reminders", null, body);
+}
+function barRows(items) {
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return items.map((i) => h("div", { class: "bar-row" }, h("span", { class: "name", title: i.name }, i.name),
+    h("div", { class: "track" }, h("div", { class: "fill", style: `width:${(i.value / max) * 100}%` })), h("span", { class: "num", style: "text-align:right" }, i.label)));
+}
+function safetyList(rows, emptyText) {
+  if (!rows.length) return h("div", { class: "empty" }, emptyText);
+  return h("ul", { class: "list" }, rows.map((r) => h("li", {},
+    h("span", { class: `pill ${r.kind === "Incident" ? "bad" : "warn"}` }, r.kind),
+    h("div", { class: "grow" }, h("div", {}, r.text), h("div", { class: "sub" }, `${fmtDate(r.date)} · ${r.site} · ${r.by} · `, h("a", { href: "#", onclick: (e) => { e.preventDefault(); openReport(r.id); } }, r.id))))));
+}
+function reportTable(rows, { compact = false } = {}) {
+  if (!rows.length) return h("div", { class: "empty" }, "No reports in this period.");
+  return h("div", { class: "table-wrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, "Date"), h("th", {}, "Site"), !compact && h("th", {}, "By"), !compact && h("th", {}, "Work"), h("th", { class: "r" }, "Labour"), h("th", {}, "H&S"))),
+    h("tbody", {}, rows.map((r) => h("tr", { class: "click", tabindex: "0", onclick: () => openReport(r.id), onkeydown: (e) => e.key === "Enter" && openReport(r.id) },
+      h("td", { class: "num" }, fmtDate(r.date)),
+      h("td", {}, h("b", {}, r.site), h("div", { class: "sub", style: "color:var(--muted);font-size:12px" }, r.id)),
+      !compact && h("td", {}, r.by),
+      !compact && h("td", { class: "clip", title: r.headline }, r.detailsMissing ? h("span", { style: "color:var(--soft)" }, "PDF only") : r.headline),
+      h("td", { class: "r num" }, r.detailsMissing ? "–" : `${r.workers} · ${fmtHours(r.labourHours)}h`),
+      h("td", {}, r.incidents ? h("span", { class: "pill bad" }, `${r.incidents} incident`) : r.nearMisses ? h("span", { class: "pill warn" }, `${r.nearMisses} near miss`) : h("span", { class: "pill grey" }, "Clear")))))));
+}
+
+// ---------- report drawer ----------
+async function openReport(id) {
+  const close = () => { scrim.remove(); drawer.remove(); document.removeEventListener("keydown", esc); };
+  const esc = (e) => e.key === "Escape" && close();
+  const scrim = h("div", { class: "scrim", onclick: close });
+  const drawer = h("div", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": `Report ${id}` }, h("div", { class: "empty" }, "Loading…"));
+  document.body.append(scrim, drawer);
+  document.addEventListener("keydown", esc);
+  const r = await api(`/office/api/reports/${encodeURIComponent(id)}`).catch((e) => ({ error: e.message }));
+  if (r.error) return put(drawer, h("div", { class: "empty" }, r.error));
+  const sec = (title, items, cls) => items?.length ? h("section", { class: cls }, h("h4", {}, title), h("ul", {}, items.map((i) => h("li", {}, i)))) : null;
+  const line = (title, text) => text ? h("section", {}, h("h4", {}, title), h("div", {}, text)) : null;
+  put(drawer, 
+    h("header", {}, h("div", { style: "flex:1" }, h("h3", {}, `${r.site} · ${fmtDate(r.report_date)}`), h("p", {}, `${r.id}${r.amends ? ` (amends ${r.amends})` : ""} · ${r.submittedBy} · approved ${r.approvedAt ?? ""}`)),
+      r.pdf && h("a", { class: "btn small", href: r.pdf, target: "_blank", rel: "noopener" }, "Open PDF"),
+      h("button", { class: "btn small", onclick: close, "aria-label": "Close" }, "✕")),
+    r.detailsMissing
+      ? h("section", {}, "This report was filed before report data was kept, so only the PDF has the details.")
+      : [
+          sec("Incidents", r.incidents, "hs"), sec("Near misses", r.near_misses, "hs"),
+          line("Weather", r.weather), line("Site hours", r.site_hours),
+          sec("Labour", r.labour?.map((l) => `${l.count ?? "?"} × ${l.item}${l.company ? ` (${l.company})` : ""}${l.hours != null ? `, ${l.hours}h each` : ""}`)),
+          sec("Plant", r.plant?.map((p) => `${p.count ?? "?"} × ${p.item}`)),
+          sec("Work completed", r.work_completed), sec("Deliveries", r.deliveries), sec("Delays", r.delays),
+          sec("Visitors", r.visitors), sec("Tomorrow", r.next_day_plan),
+          !r.incidents?.length && !r.near_misses?.length && h("section", {}, h("span", { class: "pill ok" }, "No incidents or near misses")),
+        ],
+    deliverySection(r.delivery ?? []),
+  );
+}
+function deliveryPill(j) {
+  if (j.status === "done") return h("span", { class: "pill ok" }, "Sent");
+  if (j.status === "failed") return h("span", { class: "pill bad" }, "Failed");
+  return h("span", { class: j.retrying ? "pill warn" : "pill grey" }, j.retrying ? `Retrying (${j.attempts} tries)` : "Sending…");
+}
+function retryButton(j, after) {
+  if (!isAdmin() || j.status === "done") return null;
+  return h("button", { class: "btn small", onclick: async (e) => {
+    e.target.disabled = true;
+    try { await api("/office/api/delivery/retry", { method: "POST", body: { key: j.key } }); toast("Trying again now"); setTimeout(after, 2500); }
+    catch (err) { toast(err.message); e.target.disabled = false; }
+  } }, "Retry now");
+}
+function deliverySection(items) {
+  if (!items.length) return me.delivery.filing || me.delivery.email ? h("section", {}, h("h4", {}, "Sent to"), h("div", { class: "sub" }, "Filed before automatic sending was switched on.")) : null;
+  return h("section", {}, h("h4", {}, "Sent to"), h("ul", { class: "list", style: "margin:0 -20px" }, items.map((j) => h("li", {},
+    h("div", { class: "grow" }, h("b", {}, j.target), h("div", { class: "sub", style: "overflow-wrap:anywhere" }, j.status === "done" ? j.where : j.error ?? "Waiting to send")),
+    deliveryPill(j), retryButton(j, () => openReport(j.reportId))))));
+}
+
+// ---------- Site reports ----------
+let reportFilter = { job: "", q: "", all: false };
+async function renderReports(view) {
+  const s = span();
+  const [jobs, d] = await Promise.all([api("/office/api/jobs"), api(`/office/api/reports?${qs({ from: s.from, to: s.to, job: reportFilter.job, q: reportFilter.q, all: reportFilter.all ? "1" : "" })}`)]);
+  const search = h("input", { type: "search", placeholder: "Search reports…", value: reportFilter.q, "aria-label": "Search reports", style: "width:200px" });
+  let timer;
+  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { reportFilter.q = search.value; route(); }, 350); });
+  const site = h("select", { "aria-label": "Site", onchange: (e) => { reportFilter.job = e.target.value; route(); } },
+    h("option", { value: "" }, "All sites"), jobs.map((j) => h("option", { value: j.job_number, selected: reportFilter.job === j.job_number }, j.site_name)));
+  const all = h("label", { style: "display:flex;gap:6px;align-items:center;margin:0;font-weight:600;color:var(--muted)" },
+    h("input", { type: "checkbox", checked: reportFilter.all, onchange: (e) => { reportFilter.all = e.target.checked; route(); } }), "All dates");
+  put(view, 
+    header("Site reports", `${d.rows.length} report${d.rows.length === 1 ? "" : "s"} ${reportFilter.all ? "in total" : s.label}`, search, site, all, !reportFilter.all && rangePicker(route)),
+    h("div", { class: "card" }, reportTable(d.rows)),
+  );
+  if (reportFilter.q) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+}
+
+// ---------- Timesheets ----------
+let tsFilter = { job: "", company: "" };
+async function renderTimesheets(view) {
+  const s = span();
+  const params = { from: s.from, to: s.to, job: tsFilter.job, company: tsFilter.company };
+  const [jobs, d] = await Promise.all([api("/office/api/jobs"), api(`/office/api/timesheets?${qs(params)}`)]);
+  const site = h("select", { "aria-label": "Site", onchange: (e) => { tsFilter.job = e.target.value; route(); } },
+    h("option", { value: "" }, "All sites"), jobs.map((j) => h("option", { value: j.job_number, selected: tsFilter.job === j.job_number }, j.site_name)));
+  const co = h("select", { "aria-label": "Company", onchange: (e) => { tsFilter.company = e.target.value; route(); } },
+    h("option", { value: "" }, "All companies"), d.companies.map((c) => h("option", { value: c, selected: tsFilter.company === c }, c)));
+  const exportBtn = h("a", { class: "btn primary", href: `/office/api/timesheets?${qs({ ...params, format: "csv" })}` }, "Export CSV");
+  const groupCard = (title, rows) => card(title, `${fmtHours(d.total)}h total`, rows.length
+    ? h("div", { class: "body bars" }, barRows(rows.map((g) => ({ name: g.name, value: g.hours, label: `${fmtHours(g.hours)}h` }))))
+    : h("div", { class: "empty" }, "No hours in this period."));
+  const missing = d.rows.filter((r) => r.total_hours === "").length;
+  put(view, 
+    header("Timesheets", `Hours from approved site reports, ${s.label}. Use it for payroll and to check subcontractor invoices.`, site, co, rangePicker(route), exportBtn),
+    h("div", { class: "grid two" }, groupCard("By company", d.byCompany), groupCard("By site", d.bySite)),
+    h("div", { class: "card", style: "margin-top:16px" },
+      h("h2", {}, "All rows", h("small", {}, missing ? `${missing} row${missing === 1 ? "" : "s"} without hours (not said on the voice note)` : `${d.rows.length} rows`)),
+      d.rows.length ? h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["Date", "Site", "Trade", "Company", "Workers", "Hours each", "Total", "Report"].map((c, i) => h("th", { class: i >= 4 && i <= 6 ? "r" : "" }, c)))),
+        h("tbody", {}, d.rows.map((r) => h("tr", {},
+          h("td", { class: "num" }, fmtDate(r.date)), h("td", {}, r.site), h("td", {}, r.trade), h("td", {}, r.company),
+          h("td", { class: "r num" }, r.workers), h("td", { class: "r num" }, r.hours_each || "–"),
+          h("td", { class: "r num" }, r.total_hours ? h("b", {}, r.total_hours) : h("span", { class: "pill grey" }, "no hours")),
+          h("td", {}, h("a", { href: "#", onclick: (e) => { e.preventDefault(); openReport(r.report_id); } }, r.report_id))))))) : h("div", { class: "empty" }, "No timesheet rows in this period.")),
+  );
+}
+
+// ---------- Health & safety ----------
+async function renderSafety(view) {
+  const s = span();
+  const d = await api(`/office/api/safety?${qs({ from: s.from, to: s.to })}`);
+  const inc = d.rows.filter((r) => r.kind === "Incident").length;
+  put(view, 
+    header("Health & safety", `${inc} incident${inc === 1 ? "" : "s"} and ${d.rows.length - inc} near miss${d.rows.length - inc === 1 ? "" : "es"} ${s.label}, exactly as the foremen reported them.`, rangePicker(route)),
+    h("div", { class: "card" }, safetyList(d.rows, `No incidents or near misses recorded ${s.label}.`)),
+  );
+}
+
+// ---------- Ask the Brain ----------
+const brainChat = [];
+async function renderBrain(view) {
+  const msgs = h("div", { class: "msgs", "aria-live": "polite" });
+  const input = h("input", { type: "text", placeholder: "Ask about specs, contacts, rates, hours, past reports…", "aria-label": "Question", autocomplete: "off" });
+  const btn = h("button", { class: "btn primary", type: "submit" }, "Ask");
+  const draw = () => {
+    if (!brainChat.length) {
+      const ideas = ["What's the slab spec on Elm Road?", "How many hours did Apex do this week?", "Any near misses at Brookfield?", "Who's the client contact at Station Yard?", "What do we do if someone gets hurt?"];
+      return put(msgs, h("div", { class: "suggest" }, ideas.map((q) => h("button", { type: "button", onclick: () => ask(q) }, q))));
+    }
+    put(msgs, ...brainChat.map((m) => m.role === "user"
+      ? h("div", { class: "bubble q" }, m.text)
+      : h("div", { class: "bubble a" }, m.pending ? h("span", { class: "typing" }, "Looking through the records…") : m.text,
+          m.sources?.length ? h("div", { class: "src" }, m.sources.map((s) => h("span", {}, s))) : null)));
+    msgs.scrollTop = msgs.scrollHeight;
+  };
+  async function ask(q) {
+    q = q.trim();
+    if (!q || btn.disabled) return;
+    const history = brainChat.filter((m) => !m.pending).map((m) => ({ role: m.role, text: m.text }));
+    brainChat.push({ role: "user", text: q }, { role: "assistant", pending: true, text: "" });
+    input.value = ""; btn.disabled = true; draw();
+    try {
+      const a = await api("/office/api/ask", { method: "POST", body: { question: q, history } });
+      Object.assign(brainChat.at(-1), { pending: false, text: a.answer, sources: a.sources });
+    } catch (err) { Object.assign(brainChat.at(-1), { pending: false, text: `Sorry: ${err.message}` }); }
+    btn.disabled = false; draw(); input.focus();
+  }
+  const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); ask(input.value); } }, input, btn);
+  put(view, 
+    header("Ask the Brain", "Answers come only from your documents, site reports and timesheets, and show where they came from. The same Brain answers foremen on WhatsApp.",
+      brainChat.length ? h("button", { class: "btn", onclick: () => { brainChat.length = 0; route(); } }, "New chat") : null),
+    h("div", { class: "card chat" }, msgs, form),
+  );
+  draw(); input.focus();
+}
+
+// ---------- Documents ----------
+async function renderDocs(view, [open]) {
+  const d = await api("/office/api/docs");
+  if (open !== undefined) return renderDoc(view, decodeURIComponent(open), d.canEdit);
+  put(view, 
+    header("Documents", "What the Brain reads: handbook, job packs, specs, RAMS, rates. Keep them up to date and the answers stay right.",
+      d.canEdit && h("a", { class: "btn primary", href: "#/docs/new" }, "New document")),
+    h("div", { class: "card" }, d.docs.length ? h("ul", { class: "list" }, d.docs.map((doc) => h("li", {},
+      h("div", { class: "grow" }, h("a", { href: `#/docs/${encodeURIComponent(doc.file)}` }, h("b", {}, doc.title)), h("div", { class: "sub" }, `${doc.file} · ${doc.words.toLocaleString("en-GB")} words · updated ${new Date(doc.modified).toLocaleDateString("en-GB")}`)),
+      h("a", { class: "btn small", href: `#/docs/${encodeURIComponent(doc.file)}` }, d.canEdit ? "Edit" : "View"))))
+      : h("div", { class: "empty" }, "No documents yet.")),
+  );
+}
+async function renderDoc(view, file, canEdit) {
+  const isNew = file === "new";
+  const doc = isNew ? { file: "", text: "# Document title\n\nWrite or paste the document here.\n" } : await api(`/office/api/docs/${encodeURIComponent(file)}`);
+  const name = h("input", { type: "text", value: doc.file, placeholder: "e.g. job-NG-2430-mill-lane.md", disabled: !isNew, "aria-label": "File name" });
+  const text = h("textarea", { class: "doc", readonly: !canEdit, "aria-label": "Document text" }); text.value = doc.text;
+  const status = h("span", { class: "saved" });
+  const save = async () => {
+    let f = name.value.trim();
+    if (isNew && f && !/\.(md|txt)$/i.test(f)) f += ".md";
+    try {
+      await api(`/office/api/docs/${encodeURIComponent(f)}`, { method: "PUT", body: { text: text.value } });
+      toast("Saved. The Brain uses it from the next question.");
+      if (isNew) location.hash = `#/docs/${encodeURIComponent(f)}`; else status.textContent = "Saved";
+    } catch (err) { status.textContent = ""; toast(err.message); }
+  };
+  const del = async () => {
+    if (!confirm(`Delete "${doc.file}"? The Brain will stop using it. This can't be undone.`)) return;
+    await api(`/office/api/docs/${encodeURIComponent(doc.file)}`, { method: "DELETE", body: {} });
+    toast("Deleted"); location.hash = "#/docs";
+  };
+  text.addEventListener("input", () => (status.textContent = ""));
+  put(view, 
+    header(isNew ? "New document" : doc.text.match(/^#\s+(.+)$/m)?.[1] ?? doc.file, "Plain text or Markdown. Start with a # title line; that's the name shown under Brain answers.",
+      h("a", { class: "btn", href: "#/docs" }, "Back")),
+    h("div", { class: "card" },
+      h("div", { class: "body" }, isNew && h("div", { class: "field" }, h("label", {}, "File name"), name), text),
+      canEdit && h("div", { class: "bar" }, !isNew ? h("button", { class: "btn danger", onclick: del }, "Delete") : h("span"), h("div", { class: "tools" }, status, h("button", { class: "btn primary", onclick: save }, "Save")))),
+  );
+}
+
+// ---------- Usage & cost (operator only: our running costs and margin for this client) ----------
+let usageMonth = null;
+async function renderUsage(view) {
+  const now = me.today.slice(0, 7);
+  const d = await api(`/office/api/usage?month=${encodeURIComponent(usageMonth ?? now)}`);
+  const gbp = (n) => (n == null ? "–" : `£${n < 10 ? n.toFixed(2) : Math.round(n).toLocaleString("en-GB")}`);
+  const months = [];
+  for (let i = 0; i < 6; i++) { const dt = new Date(`${now}-15T12:00:00Z`); dt.setUTCMonth(dt.getUTCMonth() - i); months.push(dt.toISOString().slice(0, 7)); }
+  const pick = h("select", { "aria-label": "Month", onchange: (e) => { usageMonth = e.target.value; route(); } },
+    months.map((m) => h("option", { value: m, selected: m === d.month }, new Date(`${m}-15T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }))));
+  const kpi = (label, value, note, cls = "") => h("div", { class: `card kpi ${cls}` }, h("small", {}, label), h("b", { class: "num" }, value), h("span", {}, note));
+  const r = d.rates;
+  const note = [
+    `Claude at Anthropic's list prices${r.openrouterFee ? ` plus the ${Math.round(r.openrouterFee * 1000) / 10}% OpenRouter fee` : ""}.`,
+    `Estimates you can change in .env: voice notes ${"$"}${r.whisperPerHour}/hour (WHISPER_USD_PER_HOUR), WhatsApp templates ${"$"}${r.templateUsd} each (WA_TEMPLATE_USD), ${"$"}1 = £${r.usdToGbp} (USD_TO_GBP).`,
+    d.hostingNote,
+  ].join(" ");
+  put(view,
+    header("Usage & cost", "What this client costs us to run: AI, voice notes and WhatsApp templates. Only operators see this page.", pick),
+    h("div", { class: "grid kpis" },
+      kpi(d.current ? "Cost so far" : "Cost", gbp(d.costGbp), `${d.reports} reports · ${d.perReportGbp == null ? "–" : gbp(d.perReportGbp)} each`),
+      kpi("Month (projected)", gbp(d.projectedGbp), d.current ? `from ${d.elapsed} of ${d.daysInMonth} days` : "whole month"),
+      kpi("Monthly fee", d.feeGbp ? gbp(d.feeGbp) : "not set", d.feeGbp ? "MONTHLY_FEE_GBP" : "set MONTHLY_FEE_GBP in .env"),
+      kpi("Margin", d.marginPct == null ? "–" : `${d.marginPct}%`, "fee minus projected AI cost", d.marginPct != null && d.marginPct < 60 ? "warn" : "")),
+    h("div", { class: "grid two", style: "margin-top:16px" },
+      card("By type", null, d.byKind.length ? h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, "What"), h("th", { class: "r" }, "Uses"), h("th", { class: "r" }, "Amount"), h("th", { class: "r" }, "Cost"))),
+        h("tbody", {}, d.byKind.map((k) => h("tr", {}, h("td", {}, k.label), h("td", { class: "r num" }, k.calls.toLocaleString("en-GB")),
+          h("td", { class: "r num" }, k.kind === "transcribe" ? `${Math.round(k.seconds / 60)} min` : k.tokens ? `${Math.round(k.tokens / 1000).toLocaleString("en-GB")}k tokens` : "–"),
+          h("td", { class: "r num" }, gbp(k.gbp))))))) : h("div", { class: "empty" }, "Nothing used this month.")),
+      card("By day", null, d.byDay.length ? h("div", { class: "body bars" }, barRows(d.byDay.map((x) => ({ name: fmtDate(x.date), value: x.gbp, label: gbp(x.gbp) })))) : h("div", { class: "empty" }, "No usage yet."))),
+    h("p", { class: "note", style: "margin-top:14px" }, note),
+  );
+}
+
+// ---------- Jobs, team, glossary ----------
+let settingsTab = "jobs";
+const SETTINGS = {
+  jobs: { title: "Jobs", note: "Active jobs. The bot only files reports to sites on this list.", heads: { job_number: "Job no.", site_name: "Site name", address: "Address", client: "Client", site_manager: "Site manager" } },
+  team: { title: "Team", note: "WhatsApp numbers that can send reports, and the name printed on them. Use +44 format.", heads: { phone: "WhatsApp number", name: "Name", role: "Role" } },
+  glossary: { title: "Site words", note: "Slang, nicknames and plant names. The bot uses these to write reports properly, and adds words foremen teach it.", heads: { term: "Word or nickname (variants with /)", meaning: "Write it as" } },
+};
+async function renderSettings(view) {
+  const d = await api(`/office/api/settings/${settingsTab}`);
+  const conf = SETTINGS[settingsTab];
+  let rows = d.rows.map((r) => ({ ...r, phone: r.phone?.replace(/^whatsapp:/, "") ?? r.phone }));
+  const status = h("span", { class: "saved" });
+  const tbody = h("tbody");
+  const drawRows = () => put(tbody, ...rows.map((r, i) => h("tr", {},
+    d.columns.map((c) => h("td", {}, h("input", { type: "text", value: r[c] ?? "", readonly: !d.canEdit, "aria-label": `${conf.heads[c]} row ${i + 1}`, oninput: (e) => { r[c] = e.target.value; status.textContent = ""; } }))),
+    d.canEdit && h("td", {}, h("button", { class: "btn small danger", title: "Remove row", "aria-label": `Remove row ${i + 1}`, onclick: () => { rows.splice(i, 1); drawRows(); status.textContent = ""; } }, "✕")))));
+  drawRows();
+  const save = async () => {
+    try {
+      const out = await api(`/office/api/settings/${settingsTab}`, { method: "PUT", body: { rows } });
+      rows = out.rows.map((r) => ({ ...r, phone: r.phone?.replace(/^whatsapp:/, "") ?? r.phone }));
+      drawRows(); status.textContent = "Saved"; toast("Saved. The bot uses it straight away.");
+    } catch (err) { toast(err.message); }
+  };
+  put(view, 
+    header("Jobs & team", d.canEdit ? null : "View only: ask an admin to make changes."),
+    h("div", { class: "tabs", role: "tablist" }, Object.entries(SETTINGS).map(([k, s]) =>
+      h("button", { role: "tab", "aria-selected": String(k === settingsTab), class: k === settingsTab ? "on" : "", onclick: () => { settingsTab = k; route(); } }, s.title))),
+    h("p", { class: "note" }, conf.note),
+    h("div", { class: "card" },
+      h("div", { class: "table-wrap" }, h("table", { class: "edit-table" }, h("thead", {}, h("tr", {}, d.columns.map((c) => h("th", {}, conf.heads[c])), d.canEdit && h("th"))), tbody)),
+      d.canEdit && h("div", { class: "bar" },
+        h("button", { class: "btn", onclick: () => { rows.push(Object.fromEntries(d.columns.map((c) => [c, ""]))); drawRows(); tbody.lastChild?.querySelector("input")?.focus(); } }, "+ Add row"),
+        h("div", { class: "tools" }, status, h("button", { class: "btn primary", onclick: save }, "Save changes")))),
+  );
+}
+
+start();
+</script>
+</body>
+</html>
